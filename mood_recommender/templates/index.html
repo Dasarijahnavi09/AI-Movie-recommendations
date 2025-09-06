@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mood AI Recommender 🎭</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    select {
+  background: rgba(255,255,255,.1);
+  color: #fff;   /* closed dropdown */
+}
+option {
+  color: #000;   /* expanded dropdown */
+  background: #fff;
+}
+
+    :root{
+      --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e;
+      --glass: rgba(255,255,255,.10);
+      --glass-2: rgba(255,255,255,.16);
+      --text:#f5f7ff; --muted:#cfd3ff; --accent:#9AE6B4;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      color:var(--text);
+      background: linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+      min-height:100dvh;
+    }
+    .shell{max-width:1200px;margin:0 auto;padding:28px 18px 40px}
+    /* Topbar */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-icon{font-size:28px}
+    .brand-title{font-weight:800;font-size:20px;letter-spacing:.2px}
+    .userbar{font-size:14px;color:var(--muted)}
+    .userbar a{color:var(--accent);text-decoration:none}
+    .userbar a:hover{text-decoration:underline}
+    /* Hero panel */
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      padding:22px 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .hero-title{margin:0 0 8px;font-size:clamp(22px,3vw,34px)}
+    .hero-sub{margin:0 0 18px;color:var(--muted)}
+    /* Controls */
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    select, .btn{
+      appearance:none; border:none; outline:none; cursor:pointer;
+      padding:12px 14px; border-radius:12px; font-weight:600;
+    }
+    select{
+      background:rgba(255,255,255,.10);
+      color:var(--text); border:1px solid rgba(255,255,255,.18);
+    }
+    .btn{
+      background:linear-gradient(135deg,#22c55e,#16a34a); color:white;
+      box-shadow:0 8px 24px rgba(22,163,74,.35);
+      transition:transform .15s ease, filter .2s ease;
+    }
+    .btn:hover{transform:translateY(-1px); filter:brightness(1.05)}
+    .link{color:var(--accent);text-decoration:none}
+    /* Sections / grids */
+    .section{margin-top:22px}
+    .section h2{margin:6px 0 10px}
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media (min-width:860px){ .grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .card{
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:16px; overflow:hidden;
+      box-shadow:0 12px 28px rgba(0,0,0,.28);
+      transition:transform .18s ease, border-color .2s ease, background .2s ease;
+      display:flex; flex-direction:column; min-height:100%;
+    }
+    .card:hover{transform:translateY(-3px); border-color:rgba(255,255,255,.30); background:rgba(255,255,255,.12)}
+    .poster{aspect-ratio:2/3; width:100%; object-fit:cover; background:rgba(255,255,255,.06)}
+    .info{padding:12px 12px 14px; display:grid; gap:6px}
+    .title{font-weight:700; line-height:1.2}
+    .meta{font-size:13px; color:var(--muted)}
+    .actions{display:flex; gap:8px; margin-top:8px}
+    .chip{
+      font-size:13px; font-weight:700; text-decoration:none;
+      padding:8px 10px; border-radius:10px; color:var(--text);
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);
+    }
+    .savebtn{
+      background:var(--accent); color:#103; font-weight:800; border:none; border-radius:10px; padding:8px 10px; cursor:pointer;
+    }
+    /* Songs list */
+    ul.songs{list-style:none; padding:0; margin:0; display:grid; gap:10px}
+    .song{
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+      border-radius:12px; padding:10px 12px;
+    }
+    .song a{color:var(--accent); text-decoration:none}
+    .song a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- top -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🎭</div>
+        <div class="brand-title">Mood → AI Recommender</div>
+      </div>
+      <div class="userbar">
+        <a href="{{url_for('saved')}}">My Saved</a> · {{user.email}} · <a href="{{url_for('logout')}}">Logout</a>
+      </div>
+    </div>
+
+    <!-- hero -->
+    <div class="panel">
+      <h1 class="hero-title">Find movies, songs & books that match your vibe</h1>
+      <p class="hero-sub">Pick a mood and I’ll fetch fresh movies (TMDB), clickable songs, and books (Google Books). Save what you love.</p>
+
+      <form class="controls" method="POST">
+  <select name="mood" required>
+    <option value="" disabled {% if not selected_mood %}selected{% endif %}>-- Select Mood --</option>
+    {% for label, value in moods.items() %}
+      <option value="{{ label }}" {% if selected_mood == label %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Get Recommendations</button>
+</form>
+
+
+
+
+      {% if movies %}
+        <div class="section">
+          <h2>🎬 Movies</h2>
+          <div class="grid">
+            {% for movie in movies %}
+              <div class="card">
+                <a href="{{movie.url}}" target="_blank" rel="noopener">
+                  {% if movie.poster %}<img class="poster" src="{{movie.poster}}" alt="{{movie.title}} poster">{% endif %}
+                </a>
+                <div class="info">
+                  <a class="title link" href="{{movie.url}}" target="_blank" rel="noopener">{{movie.title}}</a>
+                  <div class="meta">⭐ {{movie.rating}} · {{movie.year}}</div>
+                  <div class="actions">
+                    <a class="chip" href="{{movie.url}}" target="_blank" rel="noopener">ℹ️ Details</a>
+                    <a class="chip" href="https://www.youtube.com/results?search_query={{ (movie.title ~ ' trailer') | urlencode }}" target="_blank" rel="noopener">▶ Trailer</a>
+                    <form method="POST" action="{{url_for('save_item')}}">
+                      <input type="hidden" name="item_type" value="movie">
+                      <input type="hidden" name="title" value="{{movie.title}}">
+                      <input type="hidden" name="url" value="{{movie.url}}">
+                      <input type="hidden" name="poster" value="{{movie.poster}}">
+                      <input type="hidden" name="meta" value="Rating {{movie.rating}} · {{movie.year}}">
+                      <button class="savebtn" type="submit">Save</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+{% if songs %}
+  <div class="section">
+    <h2>🎵 Songs</h2>
+    <ul class="songs">
+      {% for song in songs %}
+        <li class="song">
+          <div>
+            🎶 {{song.title}} — {{song.artist}}
+          </div>
+          <div style="display:flex; gap:8px; align-items:center">
+            <a class="chip" href="{{song.url}}" target="_blank" rel="noopener">▶ Play</a>
+            <form method="POST" action="{{url_for('save_item')}}">
+              <input type="hidden" name="item_type" value="song">
+              <input type="hidden" name="title" value="{{song.title}} — {{song.artist}}">
+              <input type="hidden" name="url" value="{{song.url}}">
+              <input type="hidden" name="poster" value="">
+              <input type="hidden" name="meta" value="{{song.artist}}">
+              <button class="savebtn" type="submit">Save</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+
+      {% if books %}
+        <div class="section">
+          <h2>📚 Books</h2>
+          <div class="grid">
+            {% for book in books %}
+              <div class="card">
+                <a href="{{book.url}}" target="_blank" rel="noopener">
+                  {% if book.thumbnail %}<img class="poster" src="{{book.thumbnail}}" alt="{{book.title}} cover">{% endif %}
+                </a>
+                <div class="info">
+                  <a class="title link" href="{{book.url}}" target="_blank" rel="noopener">{{book.title}}</a>
+                  <div class="meta">{{book.authors}}</div>
+                  <div class="actions">
+                    <a class="chip" href="{{book.url}}" target="_blank" rel="noopener">ℹ️ Details</a>
+                    <form method="POST" action="{{url_for('save_item')}}">
+                      <input type="hidden" name="item_type" value="book">
+                      <input type="hidden" name="title" value="{{book.title}}">
+                      <input type="hidden" name="url" value="{{book.url}}">
+                      <input type="hidden" name="poster" value="{{book.thumbnail}}">
+                      <input type="hidden" name="meta" value="{{book.authors}}">
+                      <button class="savebtn" type="submit">Save</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

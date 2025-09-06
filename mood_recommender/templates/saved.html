@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Saved | Mood AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e; --text:#f5f7ff; --muted:#cfd3ff; --accent:#9AE6B4; }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; color:var(--text);
+          background: linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3)); min-height:100dvh; }
+    .shell{max-width:1200px; margin:0 auto; padding:28px 18px 40px}
+    .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px}
+    .brand{display:flex; align-items:center; gap:10px}
+    .brand-icon{font-size:26px}
+    .brand-title{font-weight:800}
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .panel{ background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+            border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:20px; backdrop-filter: blur(14px);
+            box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
+    h1{margin:0 0 8px}
+    .section{margin-top:22px}
+    .grid{display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(min-width:860px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .card{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+           border-radius:16px; overflow:hidden; box-shadow:0 12px 28px rgba(0,0,0,.28) }
+    .poster{aspect-ratio:2/3; width:100%; object-fit:cover}
+    .info{padding:12px 12px 14px}
+    .title{font-weight:700}
+    .meta{font-size:13px; color:var(--muted)}
+    .delbtn{margin-top:8px; background:#ff9aa2; color:#102; font-weight:800; border:none; border-radius:10px; padding:8px 10px; cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand"><div class="brand-icon">⭐</div><div class="brand-title">My Saved</div></div>
+      <div>{{user.email}} · <a href="{{url_for('home')}}">Recommender</a> · <a href="{{url_for('logout')}}">Logout</a></div>
+    </div>
+
+    <div class="panel">
+      {% if movies %}
+        <div class="section">
+          <h2>🎬 Movies</h2>
+          <div class="grid">
+            {% for m in movies %}
+              <div class="card">
+                {% if m.poster %}<a href="{{m.url}}" target="_blank"><img class="poster" src="{{m.poster}}"></a>{% endif %}
+                <div class="info">
+                  <a class="title" href="{{m.url}}" target="_blank">{{m.title}}</a>
+                  <div class="meta">{{m.meta}}</div>
+                  <form method="POST" action="{{url_for('delete_item')}}">
+                    <input type="hidden" name="id" value="{{m.id}}">
+                    <button class="delbtn" type="submit">Delete</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if songs %}
+        <div class="section">
+          <h2>🎵 Songs</h2>
+          <div class="grid">
+            {% for s in songs %}
+              <div class="card">
+                <div class="info">
+                  <a class="title" href="{{s.url}}" target="_blank">{{s.title}}</a>
+                  <form method="POST" action="{{url_for('delete_item')}}">
+                    <input type="hidden" name="id" value="{{s.id}}">
+                    <button class="delbtn" type="submit">Delete</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if books %}
+        <div class="section">
+          <h2>📚 Books</h2>
+          <div class="grid">
+            {% for b in books %}
+              <div class="card">
+                {% if b.poster %}<a href="{{b.url}}" target="_blank"><img class="poster" src="{{b.poster}}"></a>{% endif %}
+                <div class="info">
+                  <a class="title" href="{{b.url}}" target="_blank">{{b.title}}</a>
+                  <div class="meta">{{b.meta}}</div>
+                  <form method="POST" action="{{url_for('delete_item')}}">
+                    <input type="hidden" name="id" value="{{b.id}}">
+                    <button class="delbtn" type="submit">Delete</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if not (movies or songs or books) %}
+        <p>No saved items yet. Go to the <a href="{{url_for('home')}}">Recommender</a> and click “Save”.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
